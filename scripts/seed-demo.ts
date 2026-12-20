@@ -7,6 +7,7 @@ import { categoryBreakdown } from "../src/lib/analytics/category-breakdown";
 import { topMerchants } from "../src/lib/analytics/top-merchants";
 import { categorizeTransaction } from "../src/lib/categorization/categorize-transaction";
 import { prisma } from "../src/lib/db";
+import { decodeMbankCsvBytes } from "../src/lib/mbank/decode-mbank-csv";
 import {
   assignMbankCategoriesForWorkspace,
   buildCategoriesByName,
@@ -84,7 +85,7 @@ async function ensureDemoWorkspace(): Promise<{
 
 async function importFullCsv(workspaceId: string, accountId: string): Promise<void> {
   const csvPath = resolveDemoCsvPath();
-  const csv = readFileSync(csvPath, "utf-8");
+  const csv = decodeMbankCsvBytes(readFileSync(csvPath));
   const rows = parseMbankCsv(csv);
   console.log(`\nW pliku CSV: ${String(rows.length)} transakcji`);
 

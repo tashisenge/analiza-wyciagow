@@ -19,6 +19,7 @@ describe("parseMbankCsv", () => {
       mbankCategory: "Żywność i chemia domowa",
       accountLabel: "osobiste 7711 ... 7243",
     });
+    expect(rows[0]?.bookedAt.toISOString()).toBe("2026-05-20T00:00:00.000Z");
     expect(rows[2]?.amount).toBe("1900.00");
     expect(rows[3]?.counterparty).toBe("LIDL");
   });
@@ -55,6 +56,16 @@ broken;line
     );
     expect(rows[0]?.amount).toBe("1405.07");
     expect(rows[0]?.mbankCategory).toBe("Wynagrodzenie");
+  });
+
+  it("parses real mBank DD.MM.YYYY dates without swapping day and month", () => {
+    const csv = `#Data operacji;#Opis operacji;#Rachunek;#Kategoria;#Kwota;
+01.02.2021;"TIDAL";"konto";"Rozrywka - inne";-10,00 PLN;;
+28.01.2021;"OSZCZEDZANIE";"konto";"Regularne oszczędzanie";-1,00 PLN;;`;
+    const rows = parseMbankCsv(csv);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.bookedAt.toISOString()).toBe("2021-02-01T00:00:00.000Z");
+    expect(rows[1]?.bookedAt.toISOString()).toBe("2021-01-28T00:00:00.000Z");
   });
 
   it("parses EUR amounts", () => {

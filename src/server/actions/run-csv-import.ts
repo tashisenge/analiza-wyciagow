@@ -2,6 +2,7 @@ import { ensureTransferCategory } from "@/lib/categories/ensure-transfer-categor
 import { prisma } from "@/lib/db";
 import { buildImportPairedTransferKeys } from "@/lib/import/build-import-transfer-pairs";
 import { processCsvImport } from "@/lib/import/process-csv-import";
+import { decodeMbankCsvBytes } from "@/lib/mbank/decode-mbank-csv";
 import { buildCategoriesByName, syncMbankCategories } from "@/lib/mbank/sync-categories";
 import { parseMbankCsv } from "@/lib/mbank-csv";
 import type { ImportCsvResult } from "@/server/actions/import";
@@ -65,7 +66,7 @@ async function persistImport(
 }
 
 export async function runCsvImport(input: RunCsvImportInput): Promise<ImportCsvResult> {
-  const csvContent = await input.file.text();
+  const csvContent = decodeMbankCsvBytes(new Uint8Array(await input.file.arrayBuffer()));
   const rows = parseMbankCsv(csvContent);
   const [rules, memories, existing] = await Promise.all([
     prisma.categoryRule.findMany({ where: { workspaceId: input.workspaceId } }),
