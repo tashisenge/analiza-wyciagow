@@ -1,4 +1,5 @@
 import { extractMerchantFromDescription } from "@/lib/extract-merchant";
+import { parseMbankDate } from "@/lib/mbank/parse-mbank-date";
 
 export interface ParsedMbankRow {
   bookedAt: Date;
@@ -92,10 +93,7 @@ function resolveColumnIndexes(headers: string[]): ColumnIndexes {
 
 function parseRow(cols: string[], indexes: ColumnIndexes): ParsedMbankRow {
   const description = unquote(cols[indexes.description] ?? "");
-  const bookedAt = new Date(unquote(cols[indexes.date] ?? ""));
-  if (Number.isNaN(bookedAt.getTime())) {
-    throw new Error(`Nieprawidłowa data operacji: ${cols[indexes.date] ?? ""}`);
-  }
+  const bookedAt = parseMbankDate(unquote(cols[indexes.date] ?? ""));
   const { amount, currency } = parseMbankAmount(unquote(cols[indexes.amount] ?? ""));
   return {
     bookedAt,
