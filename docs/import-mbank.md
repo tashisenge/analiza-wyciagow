@@ -22,6 +22,8 @@ Pliki `lista_operacji*.csv` zawierają dane osobowe — **nie commituj** ich do 
 
 Możesz importować **nakładające się okresy** — duplikaty są pomijane na podstawie hash transakcji.
 
+Limit rozmiaru pliku CSV to 10 MB (Server Actions). Typowy eksport mBank „Lista operacji” mieści się w tym limicie także przy dłuższym zakresie dat.
+
 ---
 
 ## Co się dzieje po imporcie
@@ -54,12 +56,13 @@ Przy zmianie formatu przez bank — zaktualizuj parser i fixture testowy.
 
 ## Typowe problemy
 
-| Problem               | Rozwiązanie                                              |
-| --------------------- | -------------------------------------------------------- |
-| „0 nowych transakcji” | Plik już importowany — sprawdź zakres dat lub inne konto |
-| Zła kategoria         | Reguła tekstowa lub ręczna korekta + pamięć kontrahenta  |
-| „Bez kategorii”       | Mapowanie mBank 1:1 lub AI batch na dashboardzie         |
-| Błąd parsowania       | Sprawdź, czy to CSV „Lista operacji”, nie inny eksport   |
+| Problem                           | Rozwiązanie                                              |
+| --------------------------------- | -------------------------------------------------------- |
+| „0 nowych transakcji”             | Plik już importowany — sprawdź zakres dat lub inne konto |
+| Zła kategoria                     | Reguła tekstowa lub ręczna korekta + pamięć kontrahenta  |
+| „Bez kategorii”                   | Mapowanie mBank 1:1 lub AI batch na dashboardzie         |
+| Błąd parsowania                   | Sprawdź, czy to CSV „Lista operacji”, nie inny eksport   |
+| Błąd 500 przy imporcie dużego CSV | Plik przekracza limit 10 MB — zawęź zakres dat           |
 
 ---
 
