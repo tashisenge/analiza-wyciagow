@@ -4,6 +4,7 @@ import { buildImportPairedTransferKeys } from "@/lib/import/build-import-transfe
 import { processCsvImport } from "@/lib/import/process-csv-import";
 import { buildCategoriesByName, syncMbankCategories } from "@/lib/mbank/sync-categories";
 import { parseMbankCsv } from "@/lib/mbank-csv";
+import { collectExistingDedupeHashes } from "@/lib/transaction-hash";
 import type { ImportCsvResult } from "@/server/actions/import";
 
 interface RunCsvImportInput {
@@ -78,6 +79,7 @@ export async function runCsvImport(input: RunCsvImportInput): Promise<ImportCsvR
         amount: true,
         currency: true,
         bookedAt: true,
+        description: true,
       },
     }),
   ]);
@@ -93,7 +95,7 @@ export async function runCsvImport(input: RunCsvImportInput): Promise<ImportCsvR
     csvContent,
     rows,
     accountId: input.accountId,
-    existingHashes: new Set(existing.map((row) => row.dedupeHash)),
+    existingHashes: collectExistingDedupeHashes(existing),
     rules,
     memories,
     categoriesByName,
