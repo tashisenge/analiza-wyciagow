@@ -41,6 +41,36 @@ describe("processCsvImport", () => {
     expect(result.skippedCount).toBe(1);
   });
 
+  it("skips a settled card payment that was imported earlier as pending", () => {
+    const pendingCsv = `#Data operacji;#Opis operacji;#Rachunek;#Kategoria;#Kwota;
+2026-10-10;"Example Kawiarnia Kraków  ZAKUP PRZY UŻYCIU KARTY W KRAJU                                transakcja nierozliczona";"eKonto";"Jedzenie poza domem";-8,40 PLN;;
+2026-10-09;"Example Energia Łódź";"eKonto";"Rachunki";-62,10 PLN;;
+`;
+    const settledCsv = `#Data operacji;#Opis operacji;#Rachunek;#Kategoria;#Kwota;
+2026-10-10;"Example Kawiarnia Kraków  ZAKUP PRZY UŻYCIU KARTY W KRAJU                                                     ";"eKonto";"Jedzenie poza domem";-8,40 PLN;;
+2026-10-09;"Example Energia Łódź";"eKonto";"Rachunki";-62,10 PLN;;
+`;
+    const first = processCsvImport({
+      csvContent: pendingCsv,
+      accountId: "acc_dom",
+      existingHashes: new Set(),
+      rules: [],
+      memories: [],
+      categoriesByName: new Map(),
+    });
+    const second = processCsvImport({
+      csvContent: settledCsv,
+      accountId: "acc_dom",
+      existingHashes: new Set(first.toInsert.map((row) => row.dedupeHash)),
+      rules: [],
+      memories: [],
+      categoriesByName: new Map(),
+    });
+    expect(first.toInsert).toHaveLength(2);
+    expect(second.toInsert).toHaveLength(0);
+    expect(second.skippedCount).toBe(2);
+  });
+
   it("skips duplicate hashes", () => {
     const csv = readFileSync(FIXTURE, "utf-8");
     const first = processCsvImport({
