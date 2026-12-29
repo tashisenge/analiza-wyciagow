@@ -5,11 +5,19 @@ interface ExpenseTx {
   amount: { toString(): string };
   categoryId: string | null;
   category: { name: string } | null;
+  mbankCategory?: string;
 }
 
 function isCountedExpense(tx: ExpenseTx, pairedKeys: Set<string>): boolean {
   if (
-    !shouldCountInAnalytics({ transactionKey: tx.id, category: tx.category }, pairedKeys)
+    !shouldCountInAnalytics(
+      {
+        transactionKey: tx.id,
+        category: tx.category,
+        mbankCategory: tx.mbankCategory,
+      },
+      pairedKeys,
+    )
   ) {
     return false;
   }

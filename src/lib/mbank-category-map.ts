@@ -1,4 +1,6 @@
 import { normalizeMbankCategoryName } from "@/lib/mbank/category-names";
+import { isNonExpenseMbankCategory } from "@/lib/mbank/non-expense-categories";
+import { TRANSFER_BETWEEN_ACCOUNTS_CATEGORY } from "@/lib/transactions/transfer-category";
 
 export {
   normalizeMbankCategoryName,
@@ -79,6 +81,9 @@ export function mapMbankCategoryToAppName(mbankCategory: string): string | null 
   const normalized = normalizeMbankCategoryName(mbankCategory);
   if (!normalized) {
     return null;
+  }
+  if (isNonExpenseMbankCategory(normalized)) {
+    return TRANSFER_BETWEEN_ACCOUNTS_CATEGORY;
   }
 
   const exact = MBANK_TO_APP_EXACT[normalized];

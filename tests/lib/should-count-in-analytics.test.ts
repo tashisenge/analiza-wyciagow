@@ -33,4 +33,37 @@ describe("shouldCountInAnalytics", () => {
       ),
     ).toBe(true);
   });
+
+  it("excludes mBank savings and card-repayment categories", () => {
+    expect(
+      shouldCountInAnalytics(
+        {
+          transactionKey: "tx-save",
+          category: { name: "Inne" },
+          mbankCategory: "Regularne oszczędzanie",
+        },
+        new Set(),
+      ),
+    ).toBe(false);
+    expect(
+      shouldCountInAnalytics(
+        {
+          transactionKey: "tx-lokaty",
+          category: { name: "Inne" },
+          mbankCategory: "Lokaty",
+        },
+        new Set(),
+      ),
+    ).toBe(false);
+    expect(
+      shouldCountInAnalytics(
+        {
+          transactionKey: "tx-card",
+          category: { name: "Inne" },
+          mbankCategory: "Spłata karty",
+        },
+        new Set(),
+      ),
+    ).toBe(false);
+  });
 });

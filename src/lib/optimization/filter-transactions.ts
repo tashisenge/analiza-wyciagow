@@ -2,6 +2,7 @@ import type { AccountContext, Prisma } from "@prisma/client";
 
 import { shouldExcludeCategoryFromOptimization } from "@/lib/categories/canonical-categories";
 import { prisma } from "@/lib/db";
+import { NON_EXPENSE_MBANK_CATEGORY_NAMES } from "@/lib/mbank/non-expense-categories";
 
 export function isExcludedCategory(category: {
   name: string;
@@ -42,6 +43,7 @@ export function optimizableTransactionsWhere(
     accountId: { in: accountIds },
     bookedAt: { gte: bookedAtGte },
     OR: [{ categoryId: null }, { category: { excludeFromOptimization: false } }],
+    NOT: { mbankCategory: { in: [...NON_EXPENSE_MBANK_CATEGORY_NAMES] } },
   };
 }
 

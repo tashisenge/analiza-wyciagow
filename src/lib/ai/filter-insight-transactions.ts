@@ -41,7 +41,11 @@ export function filterTransactionsForInsight(
   for (const tx of transactions) {
     if (
       !shouldCountInAnalytics(
-        { transactionKey: tx.id, category: tx.category },
+        {
+          transactionKey: tx.id,
+          category: tx.category,
+          mbankCategory: tx.mbankCategory,
+        },
         pairedKeys,
       )
     ) {

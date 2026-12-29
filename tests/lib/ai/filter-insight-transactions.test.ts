@@ -62,6 +62,24 @@ describe("filterTransactionsForInsight", () => {
     expect(result.excludedByCategory).toBe(1);
   });
 
+  it("removes mBank savings rows even when mapped to Inne", () => {
+    const rows = [
+      {
+        ...makeTx({
+          id: "s1",
+          accountId: "acc-dom",
+          amount: "-440",
+          categoryId: "c-other",
+          categoryName: "Inne",
+        }),
+        mbankCategory: "Lokaty",
+      },
+    ];
+    const result = filterTransactionsForInsight(rows, []);
+    expect(result.included).toHaveLength(0);
+    expect(result.transfersFiltered).toBe(1);
+  });
+
   it("removes transfer category by name", () => {
     const rows = [
       makeTx({
