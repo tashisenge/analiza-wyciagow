@@ -5,6 +5,7 @@ interface TxWithCategory {
   id: string;
   amount: { toString(): string };
   counterparty: string;
+  mbankCategory?: string;
   category: { isDiscretionary: boolean; name: string } | null;
   tags?: { tag: { name: string } }[];
 }
@@ -21,7 +22,11 @@ export function mapTransactionForDiscretionary(
       ? { isDiscretionary: tx.category.isDiscretionary, name: tx.category.name }
       : null,
     countsInAnalytics: shouldCountInAnalytics(
-      { transactionKey: tx.id, category: tx.category },
+      {
+        transactionKey: tx.id,
+        category: tx.category,
+        mbankCategory: tx.mbankCategory,
+      },
       pairedKeys,
     ),
   };

@@ -98,4 +98,32 @@ describe("processCsvImport", () => {
     const shopRow = result.toInsert.find((row) => row.counterparty === "LIDL");
     expect(shopRow?.categoryId).not.toBe("cat-transfer");
   });
+
+  it("maps mBank savings transfers to the transfer category", () => {
+    const csv = `#Data operacji;#Opis operacji;#Rachunek;#Kategoria;#Kwota;
+2026-01-28;"PRZELEW NA TWOJE CELE  ";"Główne mBank 0611 ..";"Regularne oszczędzanie";-1,00 PLN;;
+2026-06-25;"PRZELEW NA CELE PRZELEW WŁASNY 22222222222222222222222222 ";"Konto";"Lokaty";-440,00 PLN;;
+2026-06-01;"LIDL  ZAKUP PRZY UŻYCIU KARTY W KRAJU";"Konto";"Żywność i chemia domowa";-12,00 PLN;;`;
+    const result = processCsvImport({
+      csvContent: csv,
+      accountId: "acc_dom",
+      existingHashes: new Set(),
+      rules: [],
+      memories: [],
+      categoriesByName: new Map([
+        [TRANSFER_BETWEEN_ACCOUNTS_CATEGORY, "cat-transfer"],
+        ["Żywność", "cat-food"],
+        ["Inne", "cat-other"],
+      ]),
+    });
+    expect(result.toInsert).toHaveLength(3);
+    expect(
+      result.toInsert
+        .filter((row) => row.mbankCategory !== "Żywność i chemia domowa")
+        .every((row) => row.categoryId === "cat-transfer"),
+    ).toBe(true);
+    expect(result.toInsert.find((row) => row.counterparty === "LIDL")?.categoryId).toBe(
+      "cat-food",
+    );
+  });
 });

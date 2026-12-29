@@ -29,4 +29,12 @@ describe("mapMbankCategoryToAppName", () => {
   it("falls back to Inne for unknown labels", () => {
     expect(mapMbankCategoryToAppName("Nietypowa kategoria XYZ")).toBe("Inne");
   });
+
+  it("maps savings and card repayment labels to internal transfers", () => {
+    expect(mapMbankCategoryToAppName("Regularne oszczędzanie")).toBe(
+      "Transfer między kontami",
+    );
+    expect(mapMbankCategoryToAppName("Lokaty")).toBe("Transfer między kontami");
+    expect(mapMbankCategoryToAppName("Spłata karty")).toBe("Transfer między kontami");
+  });
 });

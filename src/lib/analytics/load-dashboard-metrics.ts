@@ -111,7 +111,14 @@ export function analyticsTransactions(transactions: TxWithCategory[]): TxWithCat
     })),
   );
   return transactions.filter((tx) =>
-    shouldCountInAnalytics({ transactionKey: tx.id, category: tx.category }, pairedKeys),
+    shouldCountInAnalytics(
+      {
+        transactionKey: tx.id,
+        category: tx.category,
+        mbankCategory: tx.mbankCategory,
+      },
+      pairedKeys,
+    ),
   );
 }
 

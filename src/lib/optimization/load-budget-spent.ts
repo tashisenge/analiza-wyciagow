@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { NON_EXPENSE_MBANK_CATEGORY_NAMES } from "@/lib/mbank/non-expense-categories";
 
 export interface BudgetWithCategory {
   id: string;
@@ -26,6 +27,7 @@ export async function loadBudgetSpentRows(
           categoryId: budget.categoryId,
           bookedAt: { gte: options.monthStart },
           amount: { lt: 0 },
+          NOT: { mbankCategory: { in: [...NON_EXPENSE_MBANK_CATEGORY_NAMES] } },
         },
         _sum: { amount: true },
       });
